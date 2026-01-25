@@ -578,7 +578,7 @@ const DesignSystemLab: React.FC = () => {
   /* ======================== EFFECTS ======================== */
 
   // Apply styles to document
-  const applyStyles = useCallback((vars: Record<string, string>): void => {
+  const applyStyles = useCallback((vars: Record<string, string | undefined>): void => {
     const root = document.documentElement;
     Object.entries(vars).forEach(([k, v]) => {
       if (v) root.style.setProperty(k, v);
@@ -1312,7 +1312,13 @@ const DesignSystemLab: React.FC = () => {
 
               <div className="contrast-grid">
                 {Object.entries(darkMode ? darkPalettes[palette] : lightPalettes[palette])
-                  .filter(([key]) => key.startsWith('--') && !key.includes('surface') && !key.includes('text'))
+                  .filter((entry): entry is [string, string] => {
+                    const [key, value] = entry;
+                    return key.startsWith('--') &&
+                      !key.includes('surface') &&
+                      !key.includes('text') &&
+                      Boolean(value);
+                  })
                   .map(([key, value]) => {
                     const contrast = checkContrast(value, darkMode ? '#ffffff' : '#000000');
                     return (
