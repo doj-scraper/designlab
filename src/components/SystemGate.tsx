@@ -1,12 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Settings, Info, Moon, Sun } from 'lucide-react';
-
-interface SystemGateProps {
-  onInitialize: () => void;
-  isDarkMode: boolean;
-  setIsDarkMode: (dark: boolean) => void;
-}
+import { SystemGateProps } from '../types';
 
 const SystemGate: React.FC<SystemGateProps> = ({ 
   onInitialize, 

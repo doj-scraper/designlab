@@ -1,11 +1,6 @@
 import React from 'react';
 import { Play, Pause, Square, Rewind, FastForward } from 'lucide-react';
-import { ThemeName, PaletteName } from './types';
-
-interface CassetteProps {
-  theme: ThemeName;
-  palette: PaletteName;
-}
+import { CassetteProps } from '../types';
 
 const Cassette: React.FC<CassetteProps> = ({ theme, palette }) => {
   const [isPlaying, setIsPlaying] = React.useState(false);

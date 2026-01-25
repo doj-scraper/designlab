@@ -1,18 +1,14 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, ErrorInfo } from 'react';
 import { AlertTriangle } from 'lucide-react';
-
-interface Props {
-  children: ReactNode;
-  fallback?: ReactNode;
-}
+import { SafeComponentWrapperProps } from '../types';
 
 interface State {
   hasError: boolean;
   error: Error | null;
 }
 
-class SafeComponentWrapper extends Component<Props, State> {
-  constructor(props: Props) {
+class SafeComponentWrapper extends Component<SafeComponentWrapperProps, State> {
+  constructor(props: SafeComponentWrapperProps) {
     super(props);
     this.state = {
       hasError: false,

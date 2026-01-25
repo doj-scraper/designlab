@@ -53,7 +53,7 @@ import {
   ExportFormat,
   ContrastCheck,
   PresetConfig
-} from './types';
+} from '../types';
 
 // Import components
 import SafeComponentWrapper from './SafeComponentWrapper';

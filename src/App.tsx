@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import SystemGate from './SystemGate';
-import DesignSystemLab from './DesignSystemLab';
+import SystemGate from './components/SystemGate';
+import DesignSystemLab from './components/DesignSystemLab';
 import { AnimatePresence, motion } from 'framer-motion';
 
 const App: React.FC = () => {
