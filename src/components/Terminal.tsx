@@ -1,11 +1,6 @@
 import React from 'react';
 import { Monitor, Power, TerminalSquare } from 'lucide-react';
-import { ThemeName, PaletteName } from './types';
-
-interface TerminalProps {
-  theme: ThemeName;
-  palette: PaletteName;
-}
+import { TerminalProps } from '../types';
 
 const Terminal: React.FC<TerminalProps> = ({ theme, palette }) => {
   const [isPoweredOn, setIsPoweredOn] = React.useState(true);

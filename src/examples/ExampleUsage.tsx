@@ -1,6 +1,7 @@
 import React from 'react';
-import DesignSystemLab from './DesignSystemLab';
-import SystemGate from './SystemGate';
+import DesignSystemLab from '../components/DesignSystemLab';
+import SystemGate from '../components/SystemGate';
+import { ThemeName } from '../types';
 
 /*
 EXAMPLE USAGE GUIDE
@@ -119,7 +120,7 @@ export const ExportExample: React.FC = () => {
 };
 
 // Example 5: Theme-specific component rendering
-export const ThemeAwareExample: React.FC<{ theme: string }> = ({ theme }) => {
+export const ThemeAwareExample: React.FC<{ theme: ThemeName }> = ({ theme }) => {
   // Render different components based on active theme
   const renderThemeSpecificContent = () => {
     switch (theme) {

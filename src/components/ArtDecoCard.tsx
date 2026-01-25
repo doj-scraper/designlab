@@ -1,11 +1,6 @@
 import React from 'react';
 import { Crown, Gem, Star } from 'lucide-react';
-import { ThemeName, PaletteName } from './types';
-
-interface ArtDecoCardProps {
-  theme: ThemeName;
-  palette: PaletteName;
-}
+import { ArtDecoCardProps } from '../types';
 
 const ArtDecoCard: React.FC<ArtDecoCardProps> = ({ theme, palette }) => {
   return (

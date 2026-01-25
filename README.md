@@ -53,6 +53,8 @@ npm run type-check
 ## Project Structure
 
 ```
+public/
+└── index.html                # HTML template
 src/
 ├── components/
 │   ├── ArtDecoCard.tsx       # Art Deco themed showcase
@@ -61,11 +63,12 @@ src/
 │   ├── SafeComponentWrapper.tsx # Error boundary wrapper
 │   ├── SystemGate.tsx        # Landing page/entry gate
 │   └── Terminal.tsx          # Cyberpunk terminal showcase
+├── examples/
+│   └── ExampleUsage.tsx      # Usage demonstrations
 ├── types.ts                  # TypeScript type definitions
 ├── App.tsx                   # Root app component
 ├── index.tsx                 # Entry point
-├── index.css                 # Global styles
-└── index.html                # HTML template
+└── index.css                 # Global styles
 ```
 
 ## Themes
