@@ -30,8 +30,7 @@ import {
   Code,
   FileText,
   Wind,
-  Palette as PaletteIcon,
-  Type as TypeIcon
+  Palette as PaletteIcon
 } from 'lucide-react';
 
 // Import TypeScript types
@@ -41,11 +40,8 @@ import {
   FontName,
   ViewMode,
   AnimationSpeed,
-  SpacingScale,
   ThemeConfig,
   PaletteConfig,
-  TypographyConfig,
-  DesignSystemState,
   BarData,
   DockPosition,
   DragInfo,
@@ -79,12 +75,6 @@ const ANIMATION_SPEEDS: Record<AnimationSpeed, string> = {
   normal: '300ms',
   slow: '500ms',
   none: '0ms'
-};
-
-const SPACING_SCALES: Record<SpacingScale, { unit: number; scale: number }> = {
-  compact: { unit: 2, scale: 1.25 },
-  default: { unit: 4, scale: 1.5 },
-  relaxed: { unit: 8, scale: 2 }
 };
 
 const PRESETS: Record<string, PresetConfig> = {
@@ -159,24 +149,356 @@ const checkContrast = (hex1: string, hex2: string): ContrastCheck => {
   };
 };
 
-// Color shade generator
-const generateShades = (hex: string): Record<string, string> => {
-  const shades: Record<string, string> = {};
-  const base = parseInt(hex.slice(1), 16);
-  const r = (base >> 16) & 0xff;
-  const g = (base >> 8) & 0xff;
-  const b = (base >> 0) & 0xff;
-  
-  for (let i = 1; i <= 9; i++) {
-    const factor = i / 10;
-    const newR = Math.round(r + (255 - r) * (1 - factor));
-    const newG = Math.round(g + (255 - g) * (1 - factor));
-    const newB = Math.round(b + (255 - b) * (1 - factor));
-    shades[`--primary-${i}00`] = `#${((newR << 16) | (newG << 8) | newB).toString(16).padStart(6, '0')}`;
+/* ======================== THEME DEFINITIONS ======================== */
+
+const defaultThemes: Record<ThemeName, ThemeConfig> = {
+  'flat-modern': {
+    '--radius': '8px',
+    '--shadow': '0 2px 8px rgba(0,0,0,0.08)',
+    '--shadow-lg': '0 12px 32px rgba(0,0,0,0.12)',
+    '--border-width': '1px',
+    '--button-transform': 'scale(0.98)',
+  },
+  'neo-brutalist': {
+    '--radius': '0px',
+    '--shadow': '4px 4px 0 rgba(0,0,0,1)',
+    '--shadow-lg': '8px 8px 0 rgba(0,0,0,1)',
+    '--border-width': '3px',
+    '--button-transform': 'translate(2px, 2px)',
+  },
+  'skeuomorphic': {
+    '--radius': '12px',
+    '--shadow': 'inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 6px rgba(0,0,0,0.1)',
+    '--shadow-lg': 'inset 0 1px 0 rgba(255,255,255,0.6), 0 12px 24px rgba(0,0,0,0.15)',
+    '--border-width': '1px',
+    '--button-transform': 'scale(0.97)',
+  },
+  'neumorphic': {
+    '--radius': '20px',
+    '--shadow': '9px 9px 18px rgba(163,177,198,0.4), -9px -9px 18px rgba(255,255,255,0.8)',
+    '--shadow-lg': '18px 18px 36px rgba(163,177,198,0.4), -18px -18px 36px rgba(255,255,255,0.8)',
+    '--border-width': '0px',
+    '--button-transform': 'scale(0.98)',
+  },
+  'glassmorphism': {
+    '--radius': '16px',
+    '--shadow': '0 8px 32px rgba(0,0,0,0.1)',
+    '--shadow-lg': '0 16px 48px rgba(0,0,0,0.15)',
+    '--border-width': '1px',
+    '--button-transform': 'scale(0.97)',
+  },
+  'material': {
+    '--radius': '4px',
+    '--shadow': '0 2px 4px rgba(0,0,0,0.14), 0 3px 4px rgba(0,0,0,0.12)',
+    '--shadow-lg': '0 8px 10px rgba(0,0,0,0.14), 0 3px 14px rgba(0,0,0,0.12)',
+    '--border-width': '0px',
+    '--button-transform': 'scale(1)',
+  },
+  'retro-vintage': {
+    '--radius': '12px',
+    '--shadow': '0 4px 12px rgba(0, 0, 0, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.4)',
+    '--shadow-lg': '0 8px 24px rgba(0, 0, 0, 0.4), inset 0 4px 0 rgba(255, 255, 255, 0.3)',
+    '--border-width': '2px',
+    '--button-transform': 'scale(0.95) rotate(-1deg)',
+    '--texture': 'url("data:image/svg+xml,%3Csvg width=\'100\' height=\'100\' viewBox=\'0 0 100 100\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M0 0h100v100H0z\' fill=\'none\'/%3E%3Cpath d=\'M20 20h60v60H20z\' stroke=\'rgba(0,0,0,0.1)\' stroke-width=\'2\' fill=\'none\'/%3E%3C/svg%3E")'
+  },
+  'cyberpunk': {
+    '--radius': '0px',
+    '--shadow': '0 0 15px var(--neon-glow, #00ff9d), 0 0 30px var(--neon-glow, #00ff9d), inset 0 0 10px rgba(0, 255, 157, 0.2)',
+    '--shadow-lg': '0 0 30px var(--neon-glow, #ff00ff), 0 0 60px var(--neon-glow, #ff00ff), inset 0 0 20px rgba(255, 0, 255, 0.3)',
+    '--border-width': '2px',
+    '--button-transform': 'translate(3px, 3px)',
+    '--scanline': 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 157, 0.1) 2px, rgba(0, 255, 157, 0.1) 4px)',
+    '--grid-bg': 'linear-gradient(rgba(0, 255, 157, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 157, 0.1) 1px, transparent 1px)'
+  },
+  'claymorphism': {
+    '--radius': '30px',
+    '--shadow': '8px 8px 16px rgba(174,174,192,0.4), -8px -8px 16px rgba(255,255,255,0.8)',
+    '--shadow-lg': '12px 12px 24px rgba(174,174,192,0.4), -12px -12px 24px rgba(255,255,255,0.8)',
+    '--border-width': '0px',
+    '--button-transform': 'scale(0.98)',
+  },
+  'organic-modern': {
+    '--radius': '24px',
+    '--shadow': '8px 8px 24px rgba(0, 0, 0, 0.08), -8px -8px 24px rgba(255, 255, 255, 0.8)',
+    '--shadow-lg': '16px 16px 48px rgba(0, 0, 0, 0.1), -16px -16px 48px rgba(255, 255, 255, 0.9)',
+    '--border-width': '0px',
+    '--button-transform': 'scale(0.96)',
+    '--organic-wave': 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 100 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M0,10 c20,-15 40,15 60,-5 c20,-15 40,15 60,-5 v10 h-120 z\' fill=\'rgba(0,0,0,0.02)\'/%3E%3C/svg%3E")',
+    '--flow-gradient': 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8) 0%, transparent 70%)'
+  },
+  'minimalist': {
+    '--radius': '2px',
+    '--shadow': '0 1px 3px rgba(0, 0, 0, 0.05)',
+    '--shadow-lg': '0 2px 6px rgba(0, 0, 0, 0.05)',
+    '--border-width': '1px',
+    '--button-transform': 'none',
+    '--minimal-grid': 'repeating-linear-gradient(0deg, transparent, transparent 8px, rgba(0,0,0,0.02) 8px, rgba(0,0,0,0.02) 16px)'
+  },
+  'art-deco': {
+    '--radius': '0px',
+    '--shadow': '8px 8px 0px rgba(0, 0, 0, 0.2), 16px 16px 0px rgba(0, 0, 0, 0.1)',
+    '--shadow-lg': '16px 16px 0px rgba(0, 0, 0, 0.25), 32px 32px 0px rgba(0, 0, 0, 0.15)',
+    '--border-width': '4px',
+    '--button-transform': 'translate(4px, 4px) rotate(1deg)',
+    '--geometric-pattern': 'url("data:image/svg+xml,%3Csvg width=\'40\' height=\'40\' viewBox=\'0 0 40 40\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'rgba(0,0,0,0.05)\' fill-rule=\'evenodd\'%3E%3Cpath d=\'M0 40L40 0H20L0 20z\'/%3E%3Cpath d=\'M40 40V20L20 40z\'/%3E%3C/g%3E%3C/svg%3E")',
+    '--gold-gradient': 'linear-gradient(135deg, #D4AF37 0%, #FFD700 25%, #F5F5DC 50%, #FFD700 75%, #D4AF37 100%)'
   }
-  
-  return shades;
 };
+
+const lightPalettes: Record<PaletteName, PaletteConfig> = {
+  default: {
+    '--primary': '#3b82f6',
+    '--success': '#10b981',
+    '--warning': '#f59e0b',
+    '--error': '#ef4444',
+    '--info': '#06b6d4',
+    '--surface': '#ffffff',
+    '--surface-alt': '#f8fafc',
+    '--text': '#0f172a',
+    '--text-secondary': '#64748b',
+    '--border': '#e2e8f0',
+  },
+  ocean: {
+    '--primary': '#0891b2',
+    '--success': '#06b6d4',
+    '--warning': '#fbbf24',
+    '--error': '#dc2626',
+    '--info': '#3b82f6',
+    '--surface': '#f0f9ff',
+    '--surface-alt': '#e0f2fe',
+    '--text': '#0c4a6e',
+    '--text-secondary': '#0369a1',
+    '--border': '#bae6fd',
+  },
+  sunset: {
+    '--primary': '#f97316',
+    '--success': '#84cc16',
+    '--warning': '#fbbf24',
+    '--error': '#dc2626',
+    '--info': '#8b5cf6',
+    '--surface': '#fff7ed',
+    '--surface-alt': '#ffedd5',
+    '--text': '#7c2d12',
+    '--text-secondary': '#c2410c',
+    '--border': '#fed7aa',
+  },
+  forest: {
+    '--primary': '#059669',
+    '--success': '#10b981',
+    '--warning': '#f59e0b',
+    '--error': '#dc2626',
+    '--info': '#0891b2',
+    '--surface': '#f0fdf4',
+    '--surface-alt': '#dcfce7',
+    '--text': '#14532d',
+    '--text-secondary': '#166534',
+    '--border': '#bbf7d0',
+  },
+  purple: {
+    '--primary': '#7c3aed',
+    '--success': '#10b981',
+    '--warning': '#f59e0b',
+    '--error': '#ef4444',
+    '--info': '#3b82f6',
+    '--surface': '#faf5ff',
+    '--surface-alt': '#f3e8ff',
+    '--text': '#581c87',
+    '--text-secondary': '#7e22ce',
+    '--border': '#e9d5ff',
+  },
+  corporate: {
+    '--primary': '#1e3a8a',
+    '--success': '#15803d',
+    '--warning': '#b45309',
+    '--error': '#b91c1c',
+    '--info': '#1d4ed8',
+    '--surface': '#ffffff',
+    '--surface-alt': '#f1f5f9',
+    '--text': '#172554',
+    '--text-secondary': '#475569',
+    '--border': '#cbd5e1',
+  },
+  cyberpunk: {
+    '--primary': '#00ff9d',
+    '--success': '#00ffff',
+    '--warning': '#ff00ff',
+    '--error': '#ff003c',
+    '--info': '#9d00ff',
+    '--surface': '#0a0a0a',
+    '--surface-alt': '#141414',
+    '--text': '#ffffff',
+    '--text-secondary': '#b0b0b0',
+    '--border': '#333333',
+    '--neon-glow': '#00ff9d'
+  },
+  pastel: {
+    '--primary': '#a3d9b1',
+    '--success': '#a3d9b1',
+    '--warning': '#ffd6a5',
+    '--error': '#ffadad',
+    '--info': '#caffbf',
+    '--surface': '#f9f7f7',
+    '--surface-alt': '#f0ebeb',
+    '--text': '#3f3f3f',
+    '--text-secondary': '#7d7d7d',
+    '--border': '#d9d9d9',
+  },
+  'art-deco': {
+    '--primary': '#003049',
+    '--success': '#669bbc',
+    '--warning': '#f77f00',
+    '--error': '#d62828',
+    '--info': '#780000',
+    '--surface': '#ffffff',
+    '--surface-alt': '#fdf0d5',
+    '--text': '#2d3142',
+    '--text-secondary': '#4a4e69',
+    '--border': '#003049',
+    '--gold-accent': '#D4AF37'
+  },
+  retro: {
+    '--primary': '#ff6b6b',
+    '--success': '#06d6a0',
+    '--warning': '#ffd166',
+    '--error': '#ef476f',
+    '--info': '#118ab2',
+    '--surface': '#f7f7f2',
+    '--surface-alt': '#e9ecef',
+    '--text': '#2d3142',
+    '--text-secondary': '#4a4e69',
+    '--border': '#c9ada7',
+    '--vintage-accent': '#d4a373'
+  }
+};
+
+const darkPalettes: Record<PaletteName, PaletteConfig> = {
+  default: {
+    '--primary': '#60a5fa',
+    '--success': '#34d399',
+    '--warning': '#fbbf24',
+    '--error': '#f87171',
+    '--info': '#22d3ee',
+    '--surface': '#1e293b',
+    '--surface-alt': '#0f172a',
+    '--text': '#f1f5f9',
+    '--text-secondary': '#94a3b8',
+    '--border': '#334155',
+  },
+  ocean: {
+    '--primary': '#22d3ee',
+    '--success': '#4ade80',
+    '--warning': '#fbbf24',
+    '--error': '#f87171',
+    '--info': '#60a5fa',
+    '--surface': '#0c2d3a',
+    '--surface-alt': '#051e2a',
+    '--text': '#e0f2fe',
+    '--text-secondary': '#38bdf8',
+    '--border': '#164e63',
+  },
+  sunset: {
+    '--primary': '#fb923c',
+    '--success': '#bef264',
+    '--warning': '#fbbf24',
+    '--error': '#f87171',
+    '--info': '#c084fc',
+    '--surface': '#3f2817',
+    '--surface-alt': '#1f1409',
+    '--text': '#fef3c7',
+    '--text-secondary': '#fdba74',
+    '--border': '#92400e',
+  },
+  forest: {
+    '--primary': '#34d399',
+    '--success': '#34d399',
+    '--warning': '#fbbf24',
+    '--error': '#f87171',
+    '--info': '#22d3ee',
+    '--surface': '#064e3b',
+    '--surface-alt': '#022c22',
+    '--text': '#ecfdf5',
+    '--text-secondary': '#6ee7b7',
+    '--border': '#065f46',
+  },
+  purple: {
+    '--primary': '#a78bfa',
+    '--success': '#34d399',
+    '--warning': '#fbbf24',
+    '--error': '#f87171',
+    '--info': '#60a5fa',
+    '--surface': '#2e1065',
+    '--surface-alt': '#1e1b4b',
+    '--text': '#f3e8ff',
+    '--text-secondary': '#d8b4fe',
+    '--border': '#5b21b6',
+  },
+  corporate: {
+    '--primary': '#60a5fa',
+    '--success': '#4ade80',
+    '--warning': '#fbbf24',
+    '--error': '#f87171',
+    '--info': '#38bdf8',
+    '--surface': '#172554',
+    '--surface-alt': '#0f172a',
+    '--text': '#eff6ff',
+    '--text-secondary': '#93c5fd',
+    '--border': '#1e3a8a',
+  },
+  cyberpunk: {
+    '--primary': '#00ff9d',
+    '--success': '#00ffff',
+    '--warning': '#ff00ff',
+    '--error': '#ff003c',
+    '--info': '#9d00ff',
+    '--surface': '#000000',
+    '--surface-alt': '#0a0a0a',
+    '--text': '#ffffff',
+    '--text-secondary': '#cccccc',
+    '--border': '#00ff9d',
+    '--neon-glow': '#00ff9d'
+  },
+  pastel: {
+    '--primary': '#a3d9b1',
+    '--success': '#a3d9b1',
+    '--warning': '#ffd6a5',
+    '--error': '#ffadad',
+    '--info': '#caffbf',
+    '--surface': '#2d2d2d',
+    '--surface-alt': '#3f3f3f',
+    '--text': '#f9f7f7',
+    '--text-secondary': '#d0d0d0',
+    '--border': '#555555',
+  },
+  'art-deco': {
+    '--primary': '#669bbc',
+    '--success': '#94d2bd',
+    '--warning': '#f77f00',
+    '--error': '#e63946',
+    '--info': '#a8dadc',
+    '--surface': '#0d1b2a',
+    '--surface-alt': '#1b263b',
+    '--text': '#e0e1dd',
+    '--text-secondary': '#778da9',
+    '--border': '#415a77',
+    '--gold-accent': '#D4AF37'
+  },
+  retro: {
+    '--primary': '#ff8fa3',
+    '--success': '#56cfe1',
+    '--warning': '#ffd166',
+    '--error': '#ff6b6b',
+    '--info': '#118ab2',
+    '--surface': '#2d3142',
+    '--surface-alt': '#4a4e69',
+    '--text': '#f7f7f2',
+    '--text-secondary': '#c9ada7',
+    '--border': '#8d99ae',
+    '--vintage-accent': '#d4a373'
+  }
+};
+
+
 
 /* ======================== MAIN COMPONENT ======================== */
 
@@ -191,8 +513,7 @@ const DesignSystemLab: React.FC = () => {
   /* -------- Typography & Layout State -------- */
   const [baseFontSize, setBaseFontSize] = useState<number>(16);
   const [typeScale, setTypeScale] = useState<number>(1.25);
-  const [spacingUnit, setSpacingUnit] = useState<number>(4);
-  const [spacingScale, setSpacingScale] = useState<SpacingScale>('default');
+  const [spacingUnit] = useState<number>(4);
   const [animationSpeed, setAnimationSpeed] = useState<AnimationSpeed>('normal');
   
   /* -------- Navigation State -------- */
@@ -217,7 +538,7 @@ const DesignSystemLab: React.FC = () => {
 
   /* -------- History State -------- */
   const [history, setHistory] = useState<HistoryEntry[]>([]);
-  const [historyIndex, setHistoryIndex] = useState<number>(-1);
+  const [, setHistoryIndex] = useState<number>(-1);
 
   /* -------- Export State -------- */
   const [exportFormat, setExportFormat] = useState<ExportFormat>('css');
@@ -226,362 +547,13 @@ const DesignSystemLab: React.FC = () => {
   /* -------- Error State -------- */
   const [hasError, setHasError] = useState<boolean>(false);
 
-  /* ======================== THEME DEFINITIONS ======================== */
-
-  const defaultThemes: Record<ThemeName, ThemeConfig> = {
-    'flat-modern': {
-      '--radius': '8px',
-      '--shadow': '0 2px 8px rgba(0,0,0,0.08)',
-      '--shadow-lg': '0 12px 32px rgba(0,0,0,0.12)',
-      '--border-width': '1px',
-      '--button-transform': 'scale(0.98)',
-    },
-    'neo-brutalist': {
-      '--radius': '0px',
-      '--shadow': '4px 4px 0 rgba(0,0,0,1)',
-      '--shadow-lg': '8px 8px 0 rgba(0,0,0,1)',
-      '--border-width': '3px',
-      '--button-transform': 'translate(2px, 2px)',
-    },
-    'skeuomorphic': {
-      '--radius': '12px',
-      '--shadow': 'inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 6px rgba(0,0,0,0.1)',
-      '--shadow-lg': 'inset 0 1px 0 rgba(255,255,255,0.6), 0 12px 24px rgba(0,0,0,0.15)',
-      '--border-width': '1px',
-      '--button-transform': 'scale(0.97)',
-    },
-    'neumorphic': {
-      '--radius': '20px',
-      '--shadow': '9px 9px 18px rgba(163,177,198,0.4), -9px -9px 18px rgba(255,255,255,0.8)',
-      '--shadow-lg': '18px 18px 36px rgba(163,177,198,0.4), -18px -18px 36px rgba(255,255,255,0.8)',
-      '--border-width': '0px',
-      '--button-transform': 'scale(0.98)',
-    },
-    'glassmorphism': {
-      '--radius': '16px',
-      '--shadow': '0 8px 32px rgba(0,0,0,0.1)',
-      '--shadow-lg': '0 16px 48px rgba(0,0,0,0.15)',
-      '--border-width': '1px',
-      '--button-transform': 'scale(0.97)',
-    },
-    'material': {
-      '--radius': '4px',
-      '--shadow': '0 2px 4px rgba(0,0,0,0.14), 0 3px 4px rgba(0,0,0,0.12)',
-      '--shadow-lg': '0 8px 10px rgba(0,0,0,0.14), 0 3px 14px rgba(0,0,0,0.12)',
-      '--border-width': '0px',
-      '--button-transform': 'scale(1)',
-    },
-    'retro-vintage': {
-      '--radius': '12px',
-      '--shadow': '0 4px 12px rgba(0, 0, 0, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.4)',
-      '--shadow-lg': '0 8px 24px rgba(0, 0, 0, 0.4), inset 0 4px 0 rgba(255, 255, 255, 0.3)',
-      '--border-width': '2px',
-      '--button-transform': 'scale(0.95) rotate(-1deg)',
-      '--texture': 'url("data:image/svg+xml,%3Csvg width=\'100\' height=\'100\' viewBox=\'0 0 100 100\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M0 0h100v100H0z\' fill=\'none\'/%3E%3Cpath d=\'M20 20h60v60H20z\' stroke=\'rgba(0,0,0,0.1)\' stroke-width=\'2\' fill=\'none\'/%3E%3C/svg%3E")'
-    },
-    'cyberpunk': {
-      '--radius': '0px',
-      '--shadow': '0 0 15px var(--neon-glow, #00ff9d), 0 0 30px var(--neon-glow, #00ff9d), inset 0 0 10px rgba(0, 255, 157, 0.2)',
-      '--shadow-lg': '0 0 30px var(--neon-glow, #ff00ff), 0 0 60px var(--neon-glow, #ff00ff), inset 0 0 20px rgba(255, 0, 255, 0.3)',
-      '--border-width': '2px',
-      '--button-transform': 'translate(3px, 3px)',
-      '--scanline': 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 157, 0.1) 2px, rgba(0, 255, 157, 0.1) 4px)',
-      '--grid-bg': 'linear-gradient(rgba(0, 255, 157, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 157, 0.1) 1px, transparent 1px)'
-    },
-    'claymorphism': {
-      '--radius': '30px',
-      '--shadow': '8px 8px 16px rgba(174,174,192,0.4), -8px -8px 16px rgba(255,255,255,0.8)',
-      '--shadow-lg': '12px 12px 24px rgba(174,174,192,0.4), -12px -12px 24px rgba(255,255,255,0.8)',
-      '--border-width': '0px',
-      '--button-transform': 'scale(0.98)',
-    },
-    'organic-modern': {
-      '--radius': '24px',
-      '--shadow': '8px 8px 24px rgba(0, 0, 0, 0.08), -8px -8px 24px rgba(255, 255, 255, 0.8)',
-      '--shadow-lg': '16px 16px 48px rgba(0, 0, 0, 0.1), -16px -16px 48px rgba(255, 255, 255, 0.9)',
-      '--border-width': '0px',
-      '--button-transform': 'scale(0.96)',
-      '--organic-wave': 'url("data:image/svg+xml,%3Csvg viewBox=\"0 0 100 20\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cpath d=\"M0,10 c20,-15 40,15 60,-5 c20,-15 40,15 60,-5 v10 h-120 z\" fill=\"rgba(0,0,0,0.02)\"/%3E%3C/svg%3E")',
-      '--flow-gradient': 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8) 0%, transparent 70%)'
-    },
-    'minimalist': {
-      '--radius': '2px',
-      '--shadow': '0 1px 3px rgba(0, 0, 0, 0.05)',
-      '--shadow-lg': '0 2px 6px rgba(0, 0, 0, 0.05)',
-      '--border-width': '1px',
-      '--button-transform': 'none',
-      '--minimal-grid': 'repeating-linear-gradient(0deg, transparent, transparent 8px, rgba(0,0,0,0.02) 8px, rgba(0,0,0,0.02) 16px)'
-    },
-    'art-deco': {
-      '--radius': '0px',
-      '--shadow': '8px 8px 0px rgba(0, 0, 0, 0.2), 16px 16px 0px rgba(0, 0, 0, 0.1)',
-      '--shadow-lg': '16px 16px 0px rgba(0, 0, 0, 0.25), 32px 32px 0px rgba(0, 0, 0, 0.15)',
-      '--border-width': '4px',
-      '--button-transform': 'translate(4px, 4px) rotate(1deg)',
-      '--geometric-pattern': 'url("data:image/svg+xml,%3Csvg width=\"40\" height=\"40\" viewBox=\"0 0 40 40\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"rgba(0,0,0,0.05)\" fill-rule=\"evenodd\"%3E%3Cpath d=\"M0 40L40 0H20L0 20z\"/%3E%3Cpath d=\"M40 40V20L20 40z\"/%3E%3C/g%3E%3C/svg%3E")',
-      '--gold-gradient': 'linear-gradient(135deg, #D4AF37 0%, #FFD700 25%, #F5F5DC 50%, #FFD700 75%, #D4AF37 100%)'
-    }
-  };
-
-  const lightPalettes: Record<PaletteName, PaletteConfig> = {
-    default: {
-      '--primary': '#3b82f6',
-      '--success': '#10b981',
-      '--warning': '#f59e0b',
-      '--error': '#ef4444',
-      '--info': '#06b6d4',
-      '--surface': '#ffffff',
-      '--surface-alt': '#f8fafc',
-      '--text': '#0f172a',
-      '--text-secondary': '#64748b',
-      '--border': '#e2e8f0',
-    },
-    ocean: {
-      '--primary': '#0891b2',
-      '--success': '#06b6d4',
-      '--warning': '#fbbf24',
-      '--error': '#dc2626',
-      '--info': '#3b82f6',
-      '--surface': '#f0f9ff',
-      '--surface-alt': '#e0f2fe',
-      '--text': '#0c4a6e',
-      '--text-secondary': '#0369a1',
-      '--border': '#bae6fd',
-    },
-    sunset: {
-      '--primary': '#f97316',
-      '--success': '#84cc16',
-      '--warning': '#fbbf24',
-      '--error': '#dc2626',
-      '--info': '#8b5cf6',
-      '--surface': '#fff7ed',
-      '--surface-alt': '#ffedd5',
-      '--text': '#7c2d12',
-      '--text-secondary': '#c2410c',
-      '--border': '#fed7aa',
-    },
-    forest: {
-      '--primary': '#059669',
-      '--success': '#10b981',
-      '--warning': '#f59e0b',
-      '--error': '#dc2626',
-      '--info': '#0891b2',
-      '--surface': '#f0fdf4',
-      '--surface-alt': '#dcfce7',
-      '--text': '#14532d',
-      '--text-secondary': '#166534',
-      '--border': '#bbf7d0',
-    },
-    purple: {
-      '--primary': '#7c3aed',
-      '--success': '#10b981',
-      '--warning': '#f59e0b',
-      '--error': '#ef4444',
-      '--info': '#3b82f6',
-      '--surface': '#faf5ff',
-      '--surface-alt': '#f3e8ff',
-      '--text': '#581c87',
-      '--text-secondary': '#7e22ce',
-      '--border': '#e9d5ff',
-    },
-    corporate: {
-      '--primary': '#1e3a8a',
-      '--success': '#15803d',
-      '--warning': '#b45309',
-      '--error': '#b91c1c',
-      '--info': '#1d4ed8',
-      '--surface': '#ffffff',
-      '--surface-alt': '#f1f5f9',
-      '--text': '#172554',
-      '--text-secondary': '#475569',
-      '--border': '#cbd5e1',
-    },
-    cyberpunk: {
-      '--primary': '#00ff9d',
-      '--success': '#00ffff',
-      '--warning': '#ff00ff',
-      '--error': '#ff003c',
-      '--info': '#9d00ff',
-      '--surface': '#0a0a0a',
-      '--surface-alt': '#141414',
-      '--text': '#ffffff',
-      '--text-secondary': '#b0b0b0',
-      '--border': '#333333',
-      '--neon-glow': '#00ff9d'
-    },
-    pastel: {
-      '--primary': '#a3d9b1',
-      '--success': '#a3d9b1',
-      '--warning': '#ffd6a5',
-      '--error': '#ffadad',
-      '--info': '#caffbf',
-      '--surface': '#f9f7f7',
-      '--surface-alt': '#f0ebeb',
-      '--text': '#3f3f3f',
-      '--text-secondary': '#7d7d7d',
-      '--border': '#d9d9d9',
-    },
-    'art-deco': {
-      '--primary': '#003049',
-      '--success': '#669bbc',
-      '--warning': '#f77f00',
-      '--error': '#d62828',
-      '--info': '#780000',
-      '--surface': '#ffffff',
-      '--surface-alt': '#fdf0d5',
-      '--text': '#2d3142',
-      '--text-secondary': '#4a4e69',
-      '--border': '#003049',
-      '--gold-accent': '#D4AF37'
-    },
-    retro: {
-      '--primary': '#ff6b6b',
-      '--success': '#06d6a0',
-      '--warning': '#ffd166',
-      '--error': '#ef476f',
-      '--info': '#118ab2',
-      '--surface': '#f7f7f2',
-      '--surface-alt': '#e9ecef',
-      '--text': '#2d3142',
-      '--text-secondary': '#4a4e69',
-      '--border': '#c9ada7',
-      '--vintage-accent': '#d4a373'
-    }
-  };
-
-  const darkPalettes: Record<PaletteName, PaletteConfig> = {
-    default: {
-      '--primary': '#60a5fa',
-      '--success': '#34d399',
-      '--warning': '#fbbf24',
-      '--error': '#f87171',
-      '--info': '#22d3ee',
-      '--surface': '#1e293b',
-      '--surface-alt': '#0f172a',
-      '--text': '#f1f5f9',
-      '--text-secondary': '#94a3b8',
-      '--border': '#334155',
-    },
-    ocean: {
-      '--primary': '#22d3ee',
-      '--success': '#4ade80',
-      '--warning': '#fbbf24',
-      '--error': '#f87171',
-      '--info': '#60a5fa',
-      '--surface': '#0c2d3a',
-      '--surface-alt': '#051e2a',
-      '--text': '#e0f2fe',
-      '--text-secondary': '#38bdf8',
-      '--border': '#164e63',
-    },
-    sunset: {
-      '--primary': '#fb923c',
-      '--success': '#bef264',
-      '--warning': '#fbbf24',
-      '--error': '#f87171',
-      '--info': '#c084fc',
-      '--surface': '#3f2817',
-      '--surface-alt': '#1f1409',
-      '--text': '#fef3c7',
-      '--text-secondary': '#fdba74',
-      '--border': '#92400e',
-    },
-    forest: {
-      '--primary': '#34d399',
-      '--success': '#34d399',
-      '--warning': '#fbbf24',
-      '--error': '#f87171',
-      '--info': '#22d3ee',
-      '--surface': '#064e3b',
-      '--surface-alt': '#022c22',
-      '--text': '#ecfdf5',
-      '--text-secondary': '#6ee7b7',
-      '--border': '#065f46',
-    },
-    purple: {
-      '--primary': '#a78bfa',
-      '--success': '#34d399',
-      '--warning': '#fbbf24',
-      '--error': '#f87171',
-      '--info': '#60a5fa',
-      '--surface': '#2e1065',
-      '--surface-alt': '#1e1b4b',
-      '--text': '#f3e8ff',
-      '--text-secondary': '#d8b4fe',
-      '--border': '#5b21b6',
-    },
-    corporate: {
-      '--primary': '#60a5fa',
-      '--success': '#4ade80',
-      '--warning': '#fbbf24',
-      '--error': '#f87171',
-      '--info': '#38bdf8',
-      '--surface': '#172554',
-      '--surface-alt': '#0f172a',
-      '--text': '#eff6ff',
-      '--text-secondary': '#93c5fd',
-      '--border': '#1e3a8a',
-    },
-    cyberpunk: {
-      '--primary': '#00ff9d',
-      '--success': '#00ffff',
-      '--warning': '#ff00ff',
-      '--error': '#ff003c',
-      '--info': '#9d00ff',
-      '--surface': '#000000',
-      '--surface-alt': '#0a0a0a',
-      '--text': '#ffffff',
-      '--text-secondary': '#cccccc',
-      '--border': '#00ff9d',
-      '--neon-glow': '#00ff9d'
-    },
-    pastel: {
-      '--primary': '#a3d9b1',
-      '--success': '#a3d9b1',
-      '--warning': '#ffd6a5',
-      '--error': '#ffadad',
-      '--info': '#caffbf',
-      '--surface': '#2d2d2d',
-      '--surface-alt': '#3f3f3f',
-      '--text': '#f9f7f7',
-      '--text-secondary': '#d0d0d0',
-      '--border': '#555555',
-    },
-    'art-deco': {
-      '--primary': '#669bbc',
-      '--success': '#94d2bd',
-      '--warning': '#f77f00',
-      '--error': '#e63946',
-      '--info': '#a8dadc',
-      '--surface': '#0d1b2a',
-      '--surface-alt': '#1b263b',
-      '--text': '#e0e1dd',
-      '--text-secondary': '#778da9',
-      '--border': '#415a77',
-      '--gold-accent': '#D4AF37'
-    },
-    retro: {
-      '--primary': '#ff8fa3',
-      '--success': '#56cfe1',
-      '--warning': '#ffd166',
-      '--error': '#ff6b6b',
-      '--info': '#118ab2',
-      '--surface': '#2d3142',
-      '--surface-alt': '#4a4e69',
-      '--text': '#f7f7f2',
-      '--text-secondary': '#c9ada7',
-      '--border': '#8d99ae',
-      '--vintage-accent': '#d4a373'
-    }
-  };
-
   /* ======================== EFFECTS ======================== */
 
   // Apply styles to document
-  const applyStyles = useCallback((vars: Record<string, string>): void => {
+  const applyStyles = useCallback((vars: any): void => {
     const root = document.documentElement;
     Object.entries(vars).forEach(([k, v]) => {
-      if (v) root.style.setProperty(k, v);
+      if (typeof v === 'string') root.style.setProperty(k, v);
     });
   }, []);
 
@@ -672,16 +644,6 @@ const DesignSystemLab: React.FC = () => {
 
   const handleDragEnd = (_: unknown, info: DragInfo): void => {
     setDockPosition(p => ({ x: p.x + info.offset.x, y: p.y + info.offset.y }));
-  };
-
-  const generateShareUrl = () => {
-    const config = { theme, palette, font, darkMode, baseFontSize, typeScale };
-    const base64 = btoa(JSON.stringify(config));
-    const url = `${window.location.origin}${window.location.pathname}?config=${base64}`;
-    navigator.clipboard.writeText(url).then(() => {
-      setCopiedToClipboard(true);
-      setTimeout(() => setCopiedToClipboard(false), 2000);
-    });
   };
 
   const generateExportCode = () => {

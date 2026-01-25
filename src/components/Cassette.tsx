@@ -190,12 +190,6 @@ const Cassette: React.FC<CassetteProps> = ({ theme, palette }) => {
         </button>
       </div>
 
-      <style jsx>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
     </div>
   );
 };
