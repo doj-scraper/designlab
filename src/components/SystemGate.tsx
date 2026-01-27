@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Play, Settings, Info, Moon, Sun } from 'lucide-react';
 import { SystemGateProps } from '../types';
@@ -12,13 +12,13 @@ const SystemGate: React.FC<SystemGateProps> = ({
   const [showAbout, setShowAbout] = useState(false);
 
   // Handle initialization with loading state
-  const handleInitialize = () => {
+  const handleInitialize = useCallback(() => {
     setIsLoading(true);
     // Simulate loading time for lazy loading effect
     setTimeout(() => {
       onInitialize();
     }, 1500);
-  };
+  }, [onInitialize]);
 
   // Keyboard navigation support
   useEffect(() => {
@@ -33,7 +33,7 @@ const SystemGate: React.FC<SystemGateProps> = ({
 
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, []);
+  }, [handleInitialize]);
 
   // Background pattern based on theme
   const backgroundPattern = isDarkMode 
