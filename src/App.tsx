@@ -31,11 +31,6 @@ const App: React.FC = () => {
     }, 1500);
   };
 
-  // Handle going back to the gate
-  const handleBackToGate = () => {
-    setShowLab(false);
-  };
-
   return (
     <div style={{ 
       fontFamily: 'Inter, system-ui, sans-serif',
