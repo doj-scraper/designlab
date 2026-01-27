@@ -51,7 +51,7 @@ export type SpacingScale = 'compact' | 'default' | 'relaxed';
 /* ======================== INTERFACES ======================== */
 
 // Theme Configuration
-export interface ThemeConfig {
+export interface ThemeConfig extends Record<string, string | undefined> {
   '--radius': string;
   '--shadow': string;
   '--shadow-lg': string;
@@ -73,7 +73,7 @@ export interface ThemeConfig {
 }
 
 // Palette Configuration
-export interface PaletteConfig {
+export interface PaletteConfig extends Record<string, string | undefined> {
   '--primary': string;
   '--success': string;
   '--warning': string;
@@ -91,7 +91,7 @@ export interface PaletteConfig {
 }
 
 // Typography Configuration
-export interface TypographyConfig {
+export interface TypographyConfig extends Record<string, string | undefined> {
   '--font-sans': string;
   '--h1-size': string;
   '--h2-size': string;

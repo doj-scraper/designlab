@@ -131,7 +131,7 @@ const Terminal: React.FC<TerminalProps> = ({ theme, palette }) => {
         )}
       </div>
 
-      <style jsx>{`
+      <style>{`
         @keyframes blink {
           0%, 50% { opacity: 1; }
           51%, 100% { opacity: 0; }
